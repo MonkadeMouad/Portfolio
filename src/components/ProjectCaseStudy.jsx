@@ -1,85 +1,278 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
+import { engineering } from '../data/engineering'
+import { projects } from '../data/projects'
+import { route, links } from '../data/content'
+import { Metrics, Choices, Corpus, Phone } from './Engineering'
 
-export default function ProjectCaseStudy({ project, onClose }) {
-  const dialogRef = useRef(null)
-  const study = project.caseStudy
+function Architecture({ project, lang }) {
+  const [step, select] = useState(0)
+  const [method, setMethod] = useState(0)
+  const d = engineering[lang],
+    story = d[project.id]
+  return (
+    <>
+      <div className="diagram">
+        <Choices
+          items={project[lang].steps}
+          index={step}
+          select={select}
+          label={project.title}
+        />
+        <p aria-live="polite">{story.details[step]}</p>
+      </div>
+      {story.methods && (
+        <>
+          <h3>{d.models}</h3>
+          <Choices
+            items={['Isolation Forest', 'DBSCAN', 'One-Class SVM']}
+            index={method}
+            select={setMethod}
+            label={d.models}
+          />
+          <p aria-live="polite">{story.methods[method]}</p>
+          <h3>{d.experiment}</h3>
+          <div className="experiments">
+            {['AST', 'Node2Vec'].map((name, i) => (
+              <div key={name}>
+                <strong>{name}</strong>
+                <svg aria-hidden="true" viewBox="0 0 210 74">
+                  <path
+                    d={
+                      i
+                        ? 'M20 40L68 16L120 55L188 18M68 16L188 18M20 40L120 55'
+                        : 'M105 12L45 58M105 12V58M105 12L165 58'
+                    }
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                  {(i
+                    ? [
+                        [20, 40],
+                        [68, 16],
+                        [120, 55],
+                        [188, 18],
+                      ]
+                    : [
+                        [105, 12],
+                        [45, 58],
+                        [105, 58],
+                        [165, 58],
+                      ]
+                  ).map(([x, y]) => (
+                    <circle
+                      key={x + '-' + y}
+                      cx={x}
+                      cy={y}
+                      r="7"
+                      fill="currentColor"
+                    />
+                  ))}
+                </svg>
+                <p>{story.experiments[i]}</p>
+              </div>
+            ))}
+          </div>
+          <p>{story.experiments[2]}</p>
+        </>
+      )}
+    </>
+  )
+}
 
-  function keepFocusInDialog(event) {
-    if (event.key !== 'Tab') return
-    const dialog = dialogRef.current
-    const controls = [...dialog.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]')]
-      .filter((element) => element.getClientRects().length > 0)
-    const first = controls[0]
-    const last = controls.at(-1)
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault()
-      last?.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault()
-      first?.focus()
-    }
-  }
+function Gallery({ project, lang }) {
+  const [index, select] = useState(0)
+  const d = engineering[lang],
+    story = d[project.id]
+  if (project.id === 'codeguard') return <Corpus lang={lang} />
+  const mobile = project.id === 'baccvs'
+  const files = mobile
+    ? []
+    : [
+        ...project.media.map(([file]) => file + '.png'),
+        'resnet.webp',
+        'mobile.webp',
+      ]
+  const caption = [...(project[lang].captions || []), ...story.extra][index]
+  const src = '/projects/driving/' + files[index]
+  return (
+    <div className="gallery">
+      <Choices
+        items={story.media}
+        index={index}
+        select={select}
+        label={d.gallery}
+      />
+      <figure aria-live="polite">
+        {mobile ? (
+          <Phone index={index} alt={caption} />
+        ) : (
+          <a
+            href={src}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={d.zoom + ' · ' + caption}
+          >
+            <img src={src} alt={caption} />
+          </a>
+        )}
+        <figcaption>{caption}</figcaption>
+      </figure>
+    </div>
+  )
+}
 
+export default function ProjectCaseStudy({ project, lang, t }) {
+  const d = engineering[lang],
+    story = d[project.id],
+    data = project[lang]
+  const next = projects[(projects.indexOf(project) + 1) % projects.length]
+  const [active, setActive] = useState('overview')
   useEffect(() => {
-    const dialog = dialogRef.current
-    const opener = document.activeElement
-    const overflow = document.body.style.overflow
-    dialog.showModal()
-    document.body.style.setProperty('overflow', 'hidden')
+    const sections = [...document.querySelectorAll('.chapters section')]
+    const update = () => {
+      const y = window.scrollY
+      const end = document.documentElement.scrollHeight - innerHeight
+      document.querySelector('.reading').style.transform =
+        'scaleX(' + y / Math.max(1, end) + ')'
+      setActive(
+        y >= end - 2
+          ? sections.at(-1).id
+          : sections.filter((s) => s.getBoundingClientRect().top <= 165).at(-1)
+              ?.id || 'overview',
+      )
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
     return () => {
-      dialog.close()
-      document.body.style.setProperty('overflow', overflow)
-      opener?.focus()
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
     }
   }, [])
-
-  return (
-    <dialog ref={dialogRef} className={`modal-content${study ? ' case-study' : ''}`} aria-labelledby="case-title" onKeyDown={keepFocusInDialog}
-      onCancel={(event) => { event.preventDefault(); onClose() }}
-      onClick={(event) => { if (event.target === event.currentTarget) {
-        const rect = event.currentTarget.getBoundingClientRect()
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose()
-      } }}>
-      <button className="modal-close" type="button" onClick={onClose} aria-label="Close project case study" autoFocus>✕</button>
-      <div className="section-label">CASE STUDY <span>/</span> {project.number}</div>
-      <h2 id="case-title">{project.title}</h2>
-      <p className="modal-kicker">{project.kicker}</p>
-      <p className="project-context">{project.context}</p>
-      {study ? <p className="case-intro">{study.introduction}</p> : <>
-        <h3>Project Overview</h3><p>{project.description}</p>
-        <h3>Problem &amp; Objectives</h3><p>{project.objectives}</p>
-      </>}
-      <h3>{study?.roleTitle || 'My Role'}</h3>
-      {study ? <ul className="case-role">{study.role.map((item) => <li key={item}>{item}</li>)}</ul> : <p>{project.contribution}</p>}
-      <h3>{study?.methodologyTitle || 'Methodology'}</h3>
-      <ol className="case-method">{project.methodology.map((step) => <li key={step}>{step}</li>)}</ol>
-      <h3>{study ? (study.pipelineTitle || 'Technical Pipeline') : 'Technical Architecture'}</h3>
-      {study ? <figure className="codeguard-pipeline">
-        <ol className="pipeline-stages">
-          {study.pipeline.map((stage) => <li key={stage.title}>
-            <strong>{stage.title}</strong><span>{stage.detail}</span>
-            {stage.models && <ul className="pipeline-models">{stage.models.map((model) => <li key={model}>{model}</li>)}</ul>}
-          </li>)}
+  const h = t.headings
+  const chapters = [
+    [
+      'overview',
+      h[0],
+      <>
+        <p>{data.problem}</p>
+        <h3>{h[1]}</h3>
+        <p>{data.role}</p>
+        <div className="tags">
+          {project.tools.map((tool) => (
+            <span key={tool}>{tool}</span>
+          ))}
+        </div>
+      </>,
+    ],
+    [
+      'media',
+      project.id === 'codeguard' ? d.corpus : d.gallery,
+      <Gallery project={project} lang={lang} />,
+    ],
+    [
+      'timeline',
+      d.timeline,
+      <>
+        <strong>{story.when}</strong>
+        <ol className="phases">
+          {story.phases.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
         </ol>
-        <figcaption>{study.pipelineCaption || 'Static-analysis workflow described in the PFE report (pp. 31–36). Models are compared as alternative approaches. This is an explanatory diagram, not an experimental result.'}</figcaption>
-      </figure> : <p>{project.implementation}</p>}
-      <div className="tags">{project.tools.map((tool) => <span className="tag" key={tool}>{tool}</span>)}</div>
-      {project.id !== 'codeguard' && project.media?.map((media) => <figure className="case-figure" key={media.src}>
-        <img src={media.src} alt={media.alt} loading="lazy" width={media.width} height={media.height} />
-        <figcaption>{media.caption}</figcaption>
-      </figure>)}
-      {study ? <>
-        <h3>{study.resultsTitle || 'Experimental Findings & Limitations'}</h3>
-        <dl className="case-facts">{study.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-        <p className="case-evidence-note">{study.evidenceNote || 'Corpus composition reported in the PFE, p. 36. These counts describe the experiment, not model performance.'}</p>
-        <ul className="case-limitations">{study.limitations.map((item) => <li key={item}>{item}</li>)}</ul>
-      </> : <>
-      <h3>Evaluation &amp; Results</h3>
-      <ul>{project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
-      <h3>Challenges &amp; Lessons Learned</h3><p>{project.lessons}</p>
-      </>}
-      {project.github && <div className="case-links"><a className="btn btn-outline" href={project.github} target="_blank" rel="noreferrer">View source on GitHub <span aria-hidden="true">↗</span></a></div>}
-      <button className="case-button" type="button" onClick={onClose}>Back to projects <span aria-hidden="true">↑</span></button>
-    </dialog>
+      </>,
+    ],
+    ['architecture', h[2], <Architecture project={project} lang={lang} />],
+    ['implementation', h[4], <p>{data.implementation}</p>],
+    [
+      'results',
+      h[6],
+      <>
+        <p>{data.result}</p>
+        <h3>{d.limits}</h3>
+        <p>{story.limits}</p>
+      </>,
+    ],
+    ['challenge', h[5], <p>{data.challenge}</p>],
+    ['lesson', h[7], <p>{data.lesson}</p>],
+  ]
+  return (
+    <article className="wrap casePage">
+      <div className="reading" />
+      <a className="back" href={route(lang) + '#projects'}>
+        ← {t.back}
+      </a>
+      <div className="caseHero">
+        <div>
+          <span className="eyebrow">{data.category}</span>
+          <h1>{project.title}</h1>
+          <p>{data.summary}</p>
+          {project.github && (
+            <a className="back" href={project.github}>
+              {t.source} ↗
+            </a>
+          )}
+        </div>
+        <div className="caseVisual">
+          {project.id === 'baccvs' ? (
+            <Phone alt={story.extra[0]} />
+          ) : (
+            <img
+              src={
+                project.id === 'iliar'
+                  ? '/projects/driving/preview.webp'
+                  : '/codeguard.svg'
+              }
+              alt={data.captions?.[0] || ''}
+            />
+          )}
+        </div>
+      </div>
+      <Metrics lang={lang} project={project} />
+      <div className="reader">
+        <aside aria-label={d.contents}>
+          <small>{d.contents}</small>
+          {chapters.map(([id, label]) => (
+            <a
+              key={id}
+              href={'#' + id}
+              aria-current={id === active ? 'location' : undefined}
+            >
+              {label}
+            </a>
+          ))}
+          <select
+            aria-label={d.contents}
+            value={active}
+            onChange={(e) => {
+              location.hash = e.target.value
+            }}
+          >
+            {chapters.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </aside>
+        <div className="chapters">
+          {chapters.map(([id, label, body]) => (
+            <section key={id} id={id}>
+              <h2>{label}</h2>
+              {body}
+            </section>
+          ))}
+          <div className="studyLinks">
+            <a className="btn primary" href={links.Email}>
+              {d.talk}
+            </a>
+            <a href={route(lang, next.id)}>
+              {d.next} · {next.title} →
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
   )
 }
