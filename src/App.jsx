@@ -1,213 +1,397 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { projects } from './data/projects'
+import { copy, links, route, sections } from './data/content'
+import Icon from './components/Icon'
 import ProjectCaseStudy from './components/ProjectCaseStudy'
-import profilePhoto from './assets/profile-cv.webp'
+import portrait from './assets/profile-cv.webp'
+import knot from './assets/knot.webp'
+import smallKnot from './assets/knot-small.webp'
 import './App.css'
 
-const links = {
-  github: 'https://github.com/MonkadeMouad',
-  linkedin: 'https://www.linkedin.com/in/mouad-monkade-4588b3246/',
-  email: 'mailto:monkadmouad@gmail.com',
+const project = projects.find((p) =>
+  location.pathname.match('/work/' + p.id + '/?$'),
+)
+const lang = location.pathname.startsWith('/fr/') ? 'fr' : 'en'
+const t = copy[lang]
+const home = route(lang)
+const other = lang === 'fr' ? 'en' : 'fr'
+function Header({ theme, toggle }) {
+  const [active, setActive] = useState(project ? 'projects' : 'home')
+  const [open, setOpen] = useState(false)
+  const menu = useRef(null)
+  useEffect(() => {
+    if (project) return
+    const track = () =>
+      setActive(
+        window.scrollY + innerHeight >=
+          document.documentElement.scrollHeight - 3
+          ? 'contact'
+          : sections
+              .filter(
+                (id) =>
+                  document.getElementById(id).getBoundingClientRect().top <=
+                  120,
+              )
+              .at(-1) || 'home',
+      )
+    track()
+    window.addEventListener('scroll', track, { passive: true })
+    return () => window.removeEventListener('scroll', track)
+  }, [])
+  function changeLanguage() {
+    localStorage.setItem('lang', other)
+    location.assign(route(other, project?.id) + (project ? '' : '#' + active))
+  }
+  return (
+    <header
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          setOpen(false)
+          menu.current.focus()
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+      }}
+    >
+      <div className="wrap bar">
+        <a
+          className="brand"
+          href={home + '#home'}
+          aria-label={'Mouad Monkade · ' + t.nav[0]}
+          onClick={() => setOpen(false)}
+        >
+          <svg width="55" height="32" viewBox="0 0 56 32" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M0 28 6 4h5l4 13L25 4h5l-6 24h-5l3-13-9 12-4-12-4 13Z"
+            />
+            <path
+              fill="var(--accent)"
+              d="M26 28 32 4h5l4 13L51 4h5l-6 24h-5l3-13-9 12-4-12-4 13Z"
+            />
+          </svg>
+        </a>
+        <button
+          className="hamburger"
+          aria-controls="nav"
+          aria-expanded={open}
+          aria-label={t.menu}
+          ref={menu}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name={open ? 'close' : 'menu'} />
+        </button>
+        <nav id="nav" className={open ? 'open' : ''}>
+          {sections.map((s, i) => (
+            <a
+              key={s}
+              href={home + '#' + s}
+              onClick={() => setOpen(false)}
+              aria-current={active === s ? 'location' : undefined}
+            >
+              {t.nav[i]}
+            </a>
+          ))}
+        </nav>
+        <div className="switches">
+          <button onClick={changeLanguage} aria-label={t.language}>
+            <Icon name="globe" size={16} />
+            {lang.toUpperCase()}
+            <span>⌄</span>
+          </button>
+          <button
+            aria-label={theme === 'dark' ? t.theme : t.dark}
+            onClick={toggle}
+          >
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={21} />
+          </button>
+        </div>
+      </div>
+    </header>
+  )
 }
 
-const capabilities = [
-  {
-    number: '01',
-    title: 'Software Engineering',
-    note: 'Development, integration and debugging',
-    skills: ['React', 'React Native', 'JavaScript', 'Node.js', 'REST API integration', 'Git'],
-  },
-  {
-    number: '02',
-    title: 'Data Science',
-    note: 'Data preparation, feature extraction and experimental analysis',
-    skills: ['Python', 'SQL', 'Pandas', 'NumPy', 'Data preparation', 'Feature extraction'],
-  },
-  {
-    number: '03',
-    title: 'Machine Learning',
-    note: 'Prototyping, evaluation and computer vision',
-    skills: ['Scikit-learn', 'PyTorch', 'CNN', 'ResNet18', 'MobileNetV2', 'ROS2'],
-  },
-]
-
-function Visual({ kind }) {
+function Social({ expanded = false }) {
   return (
-    <div className={`project-art project-art--${kind}`} aria-hidden="true">
-      <span className="art-corner">//</span>
-      {kind === 'stack' ? (
-        <div className="art-stack">
-          <span>UI / MOBILE</span>
-          <div className="art-route"><i /> <i /> <i /></div>
-          <span>API / BACKEND</span>
-        </div>
-      ) : kind === 'data' ? (
-        <div className="art-data">
-          <span className="art-chip">AST</span>
-          <span className="art-line" />
-          <span className="art-chip">FEATURES</span>
-          <span className="art-line" />
-          <span className="art-chip">ML</span>
-        </div>
-      ) : (
-        <div className="art-vision">
-          <span className="art-viewfinder" />
-          <span>ROS2 / CNN / ONNX</span>
-        </div>
-      )}
-      <span className="art-caption">ENGINEERING / DATA / SYSTEMS</span>
+    <div className="social">
+      {Object.entries(links).map(([name, url]) => (
+        <a
+          href={url}
+          key={name}
+          aria-label={expanded ? undefined : name === 'Email' ? t.email : name}
+        >
+          <Icon name={name} size={21} />
+          {expanded && (name === 'Email' ? url.slice(7) : name)}
+        </a>
+      ))}
     </div>
   )
 }
 
-function App() {
-  const [selectedProject, setSelectedProject] = useState(null)
-  function openProject(project) {
-    setSelectedProject(project)
-  }
-
+function Hero() {
+  const cv = useRef(null)
   return (
-    <div className="site-shell" id="top">
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="site-header">
-        <div className="container header-inner">
-          <a href="#top" className="brand" aria-label="Mouad Monkade, home">MOUAD<span>.</span></a>
-          <nav className="site-nav" aria-label="Main navigation">
-            <a href="#about">About</a>
-            <a href="#expertise">Expertise</a>
-            <a href="#projects">Projects</a>
-            <a href="#contact">Contact</a>
-          </nav>
-          <a className="header-link" href={links.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+    <section className="hero" id="home">
+      <div className="wrap heroInner">
+        <div className="copy">
+          <div className="status">
+            <i />
+            {t.status}
+          </div>
+          <h1>Mouad Monkade</h1>
+          <p className="role">{t.role}</p>
+          <p className="intro">{t.intro}</p>
+          <div className="actions">
+            <a className="btn primary" href="#projects">
+              {t.work}
+              <Icon name="down" />
+            </a>
+            <details
+              ref={cv}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  cv.current.open = false
+                  cv.current.firstChild.focus()
+                }
+              }}
+              onBlur={(e) => {
+                if (!cv.current.contains(e.relatedTarget))
+                  cv.current.open = false
+              }}
+            >
+              <summary className="btn">
+                <Icon name="file" />
+                {t.cv}
+              </summary>
+              <div className="resumes">
+                {t.resumes.map((label) => (
+                  <a
+                    key={label}
+                    href={
+                      links.Email +
+                      '?subject=' +
+                      encodeURIComponent(t.cv + ' — ' + label)
+                    }
+                  >
+                    {label}
+                    <Icon name="out" />
+                  </a>
+                ))}
+              </div>
+            </details>
+          </div>
+          <div className="meta">
+            <Social />
+            <span>
+              <Icon name="pin" size={17} />
+              Paris, France
+            </span>
+          </div>
         </div>
-      </header>
+        <div className="art">
+          <picture>
+            <source media="(max-width: 700px)" srcSet={smallKnot} />
+            <img
+              src={knot}
+              fetchPriority="high"
+              width="960"
+              height="960"
+              alt=""
+            />
+          </picture>
+          <p>{t.disciplines}</p>
+        </div>
+      </div>
+    </section>
+  )
+}
 
-      <main id="main-content" tabIndex={-1}>
-        <section className="hero container" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-mark" /> ENGINEERING · SOFTWARE · DATA</p>
-            <p className="hero-intro">Hello, I'm Mouad Monkade.</p>
-            <h1 id="hero-title">Software &amp;<br /><em>Data/AI</em> Engineer<span className="title-dot">.</span></h1>
-            <div className="hero-tracks" aria-label="Career specializations">
-              <p>Software Engineer / Full-Stack Developer</p>
-              <p>Data Scientist / Machine Learning Engineer</p>
-            </div>
-            <p className="hero-description">
-              I work across software development and applied machine learning: contributing to
-              the development and stabilization of a React Native app, building a code anomaly-detection
-              prototype, and preparing visual data, training models and integrating inference
-              in an autonomous-driving simulation.
-            </p>
-            <div className="hero-actions">
-              <a className="btn btn-dark" href="#projects">Explore my projects <span>↗</span></a>
-              <a className="btn btn-outline" href={links.email}>Contact me <span>↗</span></a>
-            </div>
-            <div className="resume-preview" aria-label="Upcoming resumes">
-              <span className="resume-label">RESUMES · COMING SOON</span>
-              <p>Software Engineer <span aria-hidden="true">/</span> Data Scientist</p>
-            </div>
-            <p className="hero-location"><span className="status-dot" /> Based in Île-de-France · Open to junior opportunities</p>
-          </div>
-          <div className="portrait-wrap">
-            <div className="portrait-corner portrait-corner--top" />
-            <img src={profilePhoto} className="portrait" alt="Professional portrait of Mouad Monkade" />
-            <div className="portrait-footer"><span>PORTFOLIO / 2026</span><span>PARIS, FRANCE</span></div>
-            <div className="portrait-corner portrait-corner--bottom" />
-          </div>
-        </section>
+function Projects() {
+  const [filter, setFilter] = useState(0)
+  return (
+    <section id="projects" className="wrap block">
+      <div className="sectionHead">
+        <h2>{t.selected}</h2>
+        <div className="filters">
+          {t.filters.map((label, i) => (
+            <button
+              key={label}
+              aria-pressed={i === filter}
+              onClick={() => setFilter(i)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="cards" aria-live="polite">
+        {projects
+          .filter((p) => !filter || p.fields.includes(filter))
+          .sort((a, b) =>
+            filter === 1 ? a.fields.length - b.fields.length : 0,
+          )
+          .map((p) => (
+            <a key={p.id} href={route(lang, p.id)} className="card">
+              <div className={'cover ' + p.id} aria-hidden="true">
+                {p.id === 'iliar' ? (
+                  <img src="/projects/driving/preview.webp" alt="" />
+                ) : (
+                  <img src={'/' + p.id + '.svg'} alt="" />
+                )}
+              </div>
+              <div className="info">
+                <span className="eyebrow">{p[lang].category}</span>
+                <h3>
+                  {p.title}
+                  <Icon name="out" />
+                </h3>
+                <p>{p[lang].summary}</p>
+                <div className="tags">
+                  {p.tools.slice(0, 3).map((s) => (
+                    <span key={s}>{s}</span>
+                  ))}
+                </div>
+              </div>
+            </a>
+          ))}
+      </div>
+    </section>
+  )
+}
 
-        <section className="snapshot" aria-label="Selected results">
-          <div className="container snapshot-grid">
-            <div><strong>40</strong><span>JavaCard applets in an experimental dataset</span></div>
-            <div><strong>25k</strong><span>Recorded samples described in the driving project report</span></div>
-            <div><strong>2</strong><span>Engineering and AI degrees: ENSEM + Master's</span></div>
-          </div>
-        </section>
-
-        <section className="section container about-section" id="about">
-          <div className="section-label">01 <span>/</span> PROFILE</div>
-          <div className="about-layout">
-            <h2>From intelligent systems<br />to practical software.</h2>
-            <div className="about-copy">
-              <p>In <strong>Baccvs</strong>, I helped develop and stabilize an existing React Native app through debugging and user-journey testing. During my final-year internship, I developed <strong>CodeGuard-Card</strong>, a Python prototype combining static code analysis and machine learning for JavaCard anomaly detection.</p>
-              <p>In an academic <strong>autonomous-driving team project</strong>, I contributed to visual data preparation, CNN training and ONNX integration in ROS2/Gazebo. My work connects <strong>software engineering</strong> with <strong>data science and machine learning</strong>; the case studies below detail my contributions.</p>
-              <div className="education-line"><span>ENSEM</span> Engineering degree in Digital Systems <span>·</span> Université de Lorraine — Master's in AI</div>
-            </div>
-          </div>
-        </section>
-
-        <section className="section section-soft" id="expertise">
-          <div className="container">
-            <div className="section-label">02 <span>/</span> EXPERTISE</div>
-            <div className="section-heading"><h2>Technical toolkit</h2><p>Software development, data preparation and model experimentation, grounded in project work.</p></div>
-            <div className="capability-grid">
-              {capabilities.map((capability) => (
-                <article className="capability-card" key={capability.number}>
-                  <span className="capability-number">{capability.number}</span>
-                  <h3>{capability.title}</h3>
-                  <p>{capability.note}</p>
-                  <div className="tags">{capability.skills.map((skill) => <span className="tag" key={skill}>{skill}</span>)}</div>
-                </article>
+function Expertise() {
+  const evidence = [[2], [2], [0, 1], [1, 0], [2]]
+  return (
+    <section className="wrap block" id="expertise">
+      <h2>{t.skills}</h2>
+      {t.areas.map((title, i) => (
+        <div className="skill" key={title}>
+          <h3>{title}</h3>
+          <div>
+            <small>{t.applied}</small>
+            {t.practices[i]}
+            <div>
+              {evidence[i].map((index) => (
+                <a key={index} href={route(lang, projects[index].id)}>
+                  {projects[index].title} ↗
+                </a>
               ))}
             </div>
           </div>
-        </section>
-
-        <section className="section container" id="projects">
-          <div className="section-label">03 <span>/</span> SELECTED WORK</div>
-          <div className="section-heading"><h2>Projects with substance.</h2><p>Real work, clear contributions, and results presented in context.</p></div>
-          <div className="project-grid">
-            {projects.map((project) => (
-              <article className="project-card" key={project.id}>
-                <Visual kind={project.visual} />
-                <div className="project-content">
-                  <div className="project-label"><span>{project.type}</span><span>{project.number} / {String(projects.length).padStart(2, '0')}</span></div>
-                  <h3>{project.title}</h3>
-                  <p className="project-kicker">{project.kicker}</p>
-                  <p className="project-context">{project.context}</p>
-                  <p className="project-description">{project.description}</p>
-                  <div className="tags">{project.tools.slice(0, 5).map((tool) => <span className="tag" key={tool}>{tool}</span>)}</div>
-                  <button className="case-button" type="button" aria-label={`View case study: ${project.title}`} onClick={() => openProject(project)}>View case study <span aria-hidden="true">↗</span></button>
-                  {project.github && <a className="project-source" href={project.github} target="_blank" rel="noreferrer">Source on GitHub <span aria-hidden="true">↗</span></a>}
-                </div>
-              </article>
-            ))}
+          <div>
+            <small>{t.knowledge}</small>
+            {t.basics[i]}
           </div>
-        </section>
-
-        <section className="section credentials-section supplementary-learning">
-          <div className="container credentials-layout">
-            <div><div className="section-label">04 <span>/</span> ADDITIONAL LEARNING</div><h2>Continuously<br /><em>building.</em></h2></div>
-            <div>
-              <p>Alongside hands-on software and data projects, I have completed training covering cloud platforms for machine learning and DevOps fundamentals.</p>
-              <div className="credential-list">
-                <span>Cloud platforms for ML</span><strong>AWS · Azure · GCP</strong>
-                <span>DevOps for Machine Learning</span><strong>Docker · APIs · CI/CD</strong>
-                <span>Machine Learning with Python</span><strong>Scikit-learn · Classification · Clustering</strong>
-              </div>
-              <p className="credential-note">These are certification/course topics, not claims of professional production deployment experience.</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="section container contact-section" id="contact">
-          <div className="section-label">05 <span>/</span> CONTACT</div>
-          <h2>Let's connect<span>.</span></h2>
-          <p>Open to junior opportunities as a Software Engineer / Full-Stack Developer or a Data Scientist / Machine Learning Engineer.</p>
-          <div className="contact-links">
-            <a className="contact-link" href={links.email}><span>Email</span><strong>monkadmouad@gmail.com</strong><span>↗</span></a>
-            <a className="contact-link" href={links.linkedin} target="_blank" rel="noreferrer"><span>LinkedIn</span><strong>mouad-monkade</strong><span>↗</span></a>
-            <a className="contact-link" href={links.github} target="_blank" rel="noreferrer"><span>GitHub</span><strong>MonkadeMouad</strong><span>↗</span></a>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer"><div className="container footer-inner"><span>© {new Date().getFullYear()} Mouad Monkade</span><span>Software · Data · AI</span><a href="#top">Back to top ↑</a></div></footer>
-
-      {selectedProject && <ProjectCaseStudy project={selectedProject} onClose={() => setSelectedProject(null)} />}
-
-    </div>
+        </div>
+      ))}
+      <p>{t.learning} · JUnit, Kubernetes, Azure DevOps</p>
+    </section>
   )
 }
 
-export default App
+function Profile() {
+  return (
+    <>
+      <section className="wrap block" id="experience">
+        <h2>{t.journey}</h2>
+        {t.timeline.map(([date, title, org, body]) => (
+          <article key={date} className="event">
+            <span>{date}</span>
+            <div>
+              <h3>{title}</h3>
+              <strong>{org}</strong>
+              <p>{body}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+      <section className="wrap block" id="about">
+        <div className="bio">
+          <img
+            loading="lazy"
+            width="337"
+            height="421"
+            src={portrait}
+            alt={t.alt}
+          />
+          <div>
+            <h2>{t.about}</h2>
+            <p>{t.bio}</p>
+          </div>
+        </div>
+        <div className="offer">
+          <div>
+            <span className="eyebrow">Monkade AI Solutions</span>
+            <h2>{t.services}</h2>
+            <a
+              className="btn"
+              href={links.Email + '?subject=' + encodeURIComponent(t.discuss)}
+            >
+              {t.discuss}
+              <Icon name="out" />
+            </a>
+          </div>
+          <ul>
+            {t.offers.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="wrap block" id="contact">
+        <h2>{t.contact}</h2>
+        <p>{t.invite}</p>
+        <Social expanded />
+        <p>Paris, France</p>
+      </section>
+    </>
+  )
+}
+
+export default function App() {
+  const [theme, setTheme] = useState(
+    document.documentElement.dataset.theme || 'dark',
+  )
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title =
+      (project ? project.title + ' | ' : '') + 'Mouad Monkade | ' + t.role
+    if (location.hash)
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+  function toggle() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    localStorage.setItem('theme', next)
+    setTheme(next)
+  }
+  return (
+    <>
+      <a href="#main" className="skip">
+        {t.skip}
+      </a>
+      <Header theme={theme} toggle={toggle} />
+      <main id="main" tabIndex="-1">
+        {project ? (
+          <ProjectCaseStudy project={project} lang={lang} t={t} />
+        ) : (
+          <>
+            <Hero />
+            <Projects />
+            <Expertise />
+            <Profile />
+          </>
+        )}
+      </main>
+      <footer className="wrap">
+        © {new Date().getFullYear()} Mouad Monkade
+        <a href="#main">
+          {t.top} <Icon name="up" />
+        </a>
+      </footer>
+    </>
+  )
+}

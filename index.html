@@ -1,16 +1,42 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#f8f7f4" />
-<title>Mouad Monkade | Software &amp; Data/AI Engineer</title>
-<meta name="description" content="Mouad Monkade's portfolio: software and full-stack development, data science and machine learning. Explore React Native, JavaCard anomaly detection and computer vision projects." />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<meta property="og:type" content="website" />
-<meta property="og:title" content="Mouad Monkade | Software &amp; Data/AI Engineer" />
-<meta property="og:description" content="Software engineering, data science and machine learning through documented project case studies." />
-<meta name="twitter:card" content="summary" />
-</head>
-<body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="preload"
+      href="/manrope.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      as="image"
+      href="/src/assets/knot-small.webp"
+      media="(max-width: 700px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/src/assets/knot.webp"
+      media="(min-width: 701px)"
+      fetchpriority="high"
+    />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('theme') || 'dark'
+        if (location.pathname === '/' && localStorage.getItem('lang') === 'fr')
+          location.replace('/fr/' + location.search + location.hash)
+      } catch {}
+    </script>
+    <title>Mouad Monkade | Software &amp; AI Engineer</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
