@@ -1,6 +1,6 @@
 # Mouad Monkade · Software & AI Engineer
 
-Portfolio React 19 et Vite 8. La branche locale `codex/portfolio-v2` part de la V1 `8811fdb`. Le fichier README.txt et les notes content-evidence.md correspondent à la V1. Pour les vérifications récentes, lire [l’audit](docs/portfolio-v2-audit.md), [les contrôles V2](docs/validation-v2.md) et [les projets proposés](docs/project-roadmap.md).
+Portfolio React 19 et Vite 8. La branche locale `codex/portfolio-v3` part de la V2 `7404a9c`. Consulter [l’audit, les captures et les contrôles V3](docs/portfolio-v3.md), [les sujets du Lab](docs/engineering-lab-roadmap.md) et [les projets proposés](docs/project-roadmap.md).
 
 ## Prévisualisation
 

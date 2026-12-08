@@ -67,7 +67,7 @@ const { chromium } = require('playwright-core'),
     if ([390, 768, 1440].includes(width)) {
       await p.screenshot({
         fullPage: true,
-        path: 'docs/captures/v2-' + width + '.png',
+        path: 'docs/v3/after-home-' + width + '.png',
       })
       if (width !== 768) await axe()
     }
@@ -92,11 +92,15 @@ const { chromium } = require('playwright-core'),
       [0, 3],
     ]) {
       await p.locator('.filters button').nth(i).click()
-      assert.equal(await p.locator('.card').count(), n)
+      assert.equal(await p.locator('.feature').count(), n)
     }
+    await p.locator('.techRow button').last().click()
+    assert.equal(await p.locator('.techProof h3').innerText(), 'Git')
+    await p.click('.talk')
+    await p.waitForURL('**/#contact')
     await p.click('.primary')
     await p.waitForURL('**/#projects')
-    await p.click('summary')
+    await p.click('.hero summary')
     assert.equal(await p.locator('details[open] a[href^="mailto:"]').count(), 2)
     await p.keyboard.press('Escape')
     assert.equal(await p.locator('details[open]').count(), 0)
@@ -110,7 +114,7 @@ const { chromium } = require('playwright-core'),
     await check()
     if ([390, 1440].includes(width)) {
       await axe()
-      await p.screenshot({path: 'docs/captures/fr-light-' + width + '.png'})
+      await p.screenshot({path: 'docs/v3/fr-light-' + width + '.png'})
     }
     await p.click('.switches button:first-child')
     await p.waitForURL(root + '/#home')
@@ -126,13 +130,33 @@ const { chromium } = require('playwright-core'),
         ),
       )
       for (let i = 0; i < 3; i++) {
-        await p.locator('.card').nth(i).click()
-        await p.waitForSelector('.study')
+        await p.locator('.featureArt').nth(i).click()
+        await p.waitForSelector('.casePage')
         await check()
-        assert.equal(await p.locator('.study section').count(), 8)
-        if (width === 390 && lang === '/') await axe()
+        assert.equal(await p.locator('.chapters section').count(), 8)
+        if ([390,1440].includes(width) && lang === '/') {
+          const id=new URL(p.url()).pathname.split('/')[2]
+          await p.screenshot({fullPage:true,path:'docs/v3/after-'+id+'-'+width+'.png'})
+          await p.reload()
+          await check()
+          await axe()
+          if(width===390) await p.selectOption('aside select','architecture')
+          else await p.click('aside a[href="#architecture"]')
+          await p.waitForURL('**/#architecture')
+        }
+        const buttons=p.locator('.diagram button')
+        await buttons.last().focus()
+        await p.keyboard.press('Enter')
+        assert.equal(await buttons.last().getAttribute('aria-pressed'),'true')
+        for(const button of await p.locator('#media button').all()){
+          await button.click()
+          assert.equal(await button.getAttribute('aria-pressed'),'true')
+          await p.evaluate(()=>Promise.all([...document.querySelectorAll('#media img')].map(img=>img.decode())))
+        }
+        assert.equal(await p.locator('.chapters a[href^="mailto:"]').count(),1)
+        assert.equal(await p.locator('.chapters .studyLinks a[href*="/work/"]').count(),1)
         await p.locator('.back').first().click()
-        await p.waitForSelector('.cards')
+        await p.waitForSelector('.features')
       }
     }
     console.log(width, 'ok')
