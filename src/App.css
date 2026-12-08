@@ -18,8 +18,7 @@ header {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
-  backdrop-filter: blur(16px);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .bar,
@@ -724,7 +723,10 @@ figcaption {
     width: 114%;
   }
   .hero {
-    background: radial-gradient(ellipse at 50% 75%, #5548cf17, transparent 55%);
+    background: var(--bg);
+  }
+  .art:before {
+    display: none;
   }
   .block,
   #projects {
