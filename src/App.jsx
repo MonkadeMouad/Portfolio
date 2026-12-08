@@ -11,7 +11,7 @@ import { projects } from './data/projects'
 import { copy, links, route, sections } from './data/content'
 import Icon from './components/Icon'
 import ProjectCaseStudy from './components/ProjectCaseStudy'
-import portrait from './assets/profile-cv.webp'
+import portrait from './assets/professional-portrait.webp'
 import knot from './assets/knot.webp'
 import smallKnot from './assets/knot-small.webp'
 import './App.css'
@@ -220,8 +220,8 @@ function Hero() {
           <img
             className="portrait"
             src={portrait}
-            width="337"
-            height="421"
+            width="720"
+            height="900"
             alt={t.alt}
           />
         </div>
@@ -293,8 +293,8 @@ function Profile() {
         <div className="bio">
           <img
             loading="lazy"
-            width="337"
-            height="421"
+            width="720"
+            height="900"
             src={portrait}
             alt={t.alt}
           />
