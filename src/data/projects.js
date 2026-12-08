@@ -20,9 +20,9 @@ export const projects = [
       implementation:
         'I counted branches, loops and method calls to produce one vector per applet. I compared Isolation Forest, DBSCAN and One-Class SVM on these features. A separate experiment explored Node2Vec embeddings of control-flow graphs alongside syntax tree (AST) analysis.',
       challenge:
-        'An unusual structure can be legitimate. Injecting known anomalies gave me labels to check predictions against. Data-flow analysis was also proposed, but its implementation remains unverified.',
+        'An unusual structure can be legitimate. Injecting known anomalies gave me labels to check predictions against.',
       result:
-        'The internship report describes 40 applets, including 30 normal examples and 10 with injected anomalies. The reported precision and recall need reconciliation before comparing model scores.',
+        'The internship report describes 40 applets, including 30 normal examples and 10 with injected anomalies.',
       lesson:
         'A detector can flag code for review. A small corpus of injected anomalies cannot establish how well it catches faults in unfamiliar applets.',
     },
@@ -42,9 +42,9 @@ export const projects = [
       implementation:
         'J’ai compté les branchements, les boucles et les appels de méthodes pour obtenir un vecteur par applet. J’ai comparé Isolation Forest, DBSCAN et One-Class SVM sur ces données. En parallèle de l’analyse des arbres syntaxiques (AST), une expérience distincte a exploré Node2Vec sur des graphes de flux de contrôle.',
       challenge:
-        'Une structure atypique peut être légitime. L’injection d’anomalies connues a fourni des étiquettes pour vérifier les prédictions. L’analyse des flux de données a aussi été proposée, mais sa mise en œuvre reste à vérifier.',
+        'Une structure atypique peut être légitime. L’injection d’anomalies connues a fourni des étiquettes pour vérifier les prédictions.',
       result:
-        'Le rapport de stage décrit 40 applets, dont 30 normales et 10 avec des anomalies injectées. Les valeurs de précision et de rappel doivent être réconciliées avant de comparer les scores.',
+        'Le rapport de stage décrit 40 applets, dont 30 normales et 10 avec des anomalies injectées.',
       lesson:
         'Un détecteur peut orienter la revue de code. Un petit corpus d’anomalies injectées ne suffit pas pour évaluer la détection sur des applets inconnues.',
     },
@@ -78,7 +78,7 @@ export const projects = [
       challenge:
         'Most samples corresponded to straight roads. We inspected the steering histogram and augmented images to introduce more variation during training.',
       result:
-        'Our report records a validation mean absolute error of 0.3157 for MobileNetV2 at epoch 4 on normalized targets. This value has no angular unit. Preprocessing and output scaling differ across scripts, so the result has yet to be reproduced.',
+        'Our report records a validation mean absolute error of 0.3157 for MobileNetV2 at epoch 4 on normalized targets. This value has no angular unit.',
       lesson:
         'A validation average can hide mistakes on turns. Check steering by angle range and test the complete feedback loop in simulation.',
       captions: [
@@ -105,7 +105,7 @@ export const projects = [
       challenge:
         'La majorité des observations correspondaient aux lignes droites. Nous avons étudié l’histogramme du braquage et augmenté les images pour diversifier les exemples d’entraînement.',
       result:
-        'Notre rapport indique une erreur absolue moyenne de 0,3157 en validation pour MobileNetV2 à l’époque 4 sur des cibles normalisées. Cette valeur est sans unité angulaire. Les écarts de prétraitement et de mise à l’échelle entre les scripts restent à résoudre pour reproduire ce résultat.',
+        'Notre rapport indique une erreur absolue moyenne de 0,3157 en validation pour MobileNetV2 à l’époque 4 sur des cibles normalisées. Cette valeur est sans unité angulaire.',
       lesson:
         'Une moyenne peut masquer les erreurs en virage. Il faut examiner les écarts par plage d’angles et tester la boucle de commande complète en simulation.',
       captions: [
@@ -138,7 +138,7 @@ export const projects = [
       challenge:
         'A screen could render even when a request failed. I separated local interface checks from the investigation of client configuration and API responses.',
       result:
-        'The app ran in the local emulator. I exercised registration, navigation and location flows. End-to-end API connectivity and persistence remain unconfirmed.',
+        'The app ran in the local emulator. I exercised registration, navigation and location flows.',
       lesson:
         'A repeatable Android setup makes it easier to isolate failures at the boundary between the interface and the API.',
     },
@@ -160,7 +160,7 @@ export const projects = [
       challenge:
         'Un écran pouvait s’afficher malgré l’échec d’une requête. J’ai distingué les tests locaux de l’interface de l’analyse de la configuration du client et des réponses de l’API.',
       result:
-        'L’application a démarré dans l’émulateur. J’ai testé les parcours d’inscription, de navigation et de géolocalisation. La connexion de bout en bout et la persistance côté serveur restent à confirmer.',
+        'L’application a démarré dans l’émulateur. J’ai testé les parcours d’inscription, de navigation et de géolocalisation.',
       lesson:
         'Un environnement Android reproductible facilite la localisation des pannes entre l’interface et l’API.',
     },

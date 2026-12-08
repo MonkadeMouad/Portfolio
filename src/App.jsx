@@ -1,3 +1,11 @@
+import { engineering } from './data/engineering'
+import {
+  Headline,
+  Metrics,
+  Expertise,
+  Lab,
+  ProjectFeature,
+} from './components/Engineering'
 import { useEffect, useRef, useState } from 'react'
 import { projects } from './data/projects'
 import { copy, links, route, sections } from './data/content'
@@ -7,12 +15,14 @@ import portrait from './assets/profile-cv.webp'
 import knot from './assets/knot.webp'
 import smallKnot from './assets/knot-small.webp'
 import './App.css'
+import './V3.css'
 
 const project = projects.find((p) =>
   location.pathname.match('/work/' + p.id + '/?$'),
 )
 const lang = location.pathname.startsWith('/fr/') ? 'fr' : 'en'
 const t = copy[lang]
+const d = engineering[lang]
 const home = route(lang)
 const other = lang === 'fr' ? 'en' : 'fr'
 function Header({ theme, toggle }) {
@@ -40,7 +50,9 @@ function Header({ theme, toggle }) {
   }, [])
   function changeLanguage() {
     localStorage.setItem('lang', other)
-    location.assign(route(other, project?.id) + (project ? '' : '#' + active))
+    location.assign(
+      route(other, project?.id) + (project ? location.hash : '#' + active),
+    )
   }
   return (
     <header
@@ -141,11 +153,16 @@ function Hero() {
           </div>
           <h1>Mouad Monkade</h1>
           <p className="role">{t.role}</p>
-          <p className="intro">{t.intro}</p>
+          <Headline lang={lang} />
+          <p className="intro">{d.intro}</p>
           <div className="actions">
             <a className="btn primary" href="#projects">
-              {t.work}
+              {d.work}
               <Icon name="down" />
+            </a>
+            <a className="btn talk" href="#contact">
+              {d.talk}
+              <Icon name="out" />
             </a>
             <details
               ref={cv}
@@ -200,7 +217,13 @@ function Hero() {
               alt=""
             />
           </picture>
-          <p>{t.disciplines}</p>
+          <img
+            className="portrait"
+            src={portrait}
+            width="337"
+            height="421"
+            alt={t.alt}
+          />
         </div>
       </div>
     </section>
@@ -225,67 +248,16 @@ function Projects() {
           ))}
         </div>
       </div>
-      <div className="cards" aria-live="polite">
+      <div className="features" aria-live="polite">
         {projects
           .filter((p) => !filter || p.fields.includes(filter))
           .sort((a, b) =>
             filter === 1 ? a.fields.length - b.fields.length : 0,
           )
           .map((p) => (
-            <a key={p.id} href={route(lang, p.id)} className="card">
-              <div className={'cover ' + p.id} aria-hidden="true">
-                {p.id === 'iliar' ? (
-                  <img src="/projects/driving/preview.webp" alt="" />
-                ) : (
-                  <img src={'/' + p.id + '.svg'} alt="" />
-                )}
-              </div>
-              <div className="info">
-                <span className="eyebrow">{p[lang].category}</span>
-                <h3>
-                  {p.title}
-                  <Icon name="out" />
-                </h3>
-                <p>{p[lang].summary}</p>
-                <div className="tags">
-                  {p.tools.slice(0, 3).map((s) => (
-                    <span key={s}>{s}</span>
-                  ))}
-                </div>
-              </div>
-            </a>
+            <ProjectFeature key={p.id} project={p} lang={lang} />
           ))}
       </div>
-    </section>
-  )
-}
-
-function Expertise() {
-  const evidence = [[2], [2], [0, 1], [1, 0], [2]]
-  return (
-    <section className="wrap block" id="expertise">
-      <h2>{t.skills}</h2>
-      {t.areas.map((title, i) => (
-        <div className="skill" key={title}>
-          <h3>{title}</h3>
-          <div>
-            <small>{t.applied}</small>
-            {t.practices[i]}
-            <div>
-              {evidence[i].map((index) => (
-                <a key={index} href={route(lang, projects[index].id)}>
-                  {projects[index].title} ↗
-                </a>
-              ))}
-            </div>
-          </div>
-          <div>
-            <small>{t.knowledge}</small>
-            {t.basics[i]}
-          </div>
-        </div>
-      ))}
-      <p>{t.learning} · JUnit, Kubernetes, Azure DevOps</p>
     </section>
   )
 }
@@ -295,13 +267,24 @@ function Profile() {
     <>
       <section className="wrap block" id="experience">
         <h2>{t.journey}</h2>
-        {t.timeline.map(([date, title, org, body]) => (
+        {t.timeline.map(([date, title, org, body], i) => (
           <article key={date} className="event">
             <span>{date}</span>
             <div>
               <h3>{title}</h3>
               <strong>{org}</strong>
               <p>{body}</p>
+              {i < 3 && (
+                <a
+                  className="back"
+                  href={route(lang, i === 1 ? 'iliar' : 'codeguard')}
+                >
+                  {i === 1
+                    ? 'ILiAR · ROS2 / PyTorch'
+                    : 'CodeGuard-Card · Python / JavaCard'}{' '}
+                  ↗
+                </a>
+              )}
             </div>
           </article>
         ))}
@@ -317,8 +300,14 @@ function Profile() {
           />
           <div>
             <h2>{t.about}</h2>
+            <p>{d.background}</p>
             <p>{t.bio}</p>
           </div>
+        </div>
+        <div className="domains">
+          {d.domains.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
         </div>
         <div className="offer">
           <div>
@@ -380,8 +369,13 @@ export default function App() {
         ) : (
           <>
             <Hero />
+            <section className="wrap impact">
+              <h2>{d.impact}</h2>
+              <Metrics lang={lang} />
+            </section>
             <Projects />
-            <Expertise />
+            <Expertise lang={lang} />
+            <Lab lang={lang} />
             <Profile />
           </>
         )}
